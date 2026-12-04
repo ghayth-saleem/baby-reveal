@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ولد ولا بنت؟ · توقعاتكم</title>
+<meta name="theme-color" content="#fffdfb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fffdfb;
+    --ink: #4f4a63;
+    --ink-soft: #8a849c;
+    --line: #ece4ea;
+    --pink: #f3a9c0;
+    --pink-deep: #e07b9d;
+    --pink-wash: #fde8ef;
+    --blue: #a7d2ef;
+    --blue-deep: #5d9fd3;
+    --blue-wash: #e6f3fc;
+    --gold: #c9a24a;
+    --gold-soft: #ead9a8;
+    --display: "El Messiri", "Amiri", serif;
+    --body: "Readex Pro", "Tajawal", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    direction: rtl;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px; line-height: 1.8;
+    display: grid; place-items: center;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+
+  .stage {
+    position: relative;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: min(100dvh, calc(100vw * 16 / 9));
+    container-type: size;
+    overflow: hidden;
+    background: var(--paper);
+    isolation: isolate;
+  }
+  @media (min-width: 700px) {
+    body { background: radial-gradient(circle at 20% 20%, var(--pink-wash), transparent 50%), radial-gradient(circle at 80% 80%, var(--blue-wash), transparent 50%), #f7f2f4; }
+    .stage { height: min(96dvh, calc(100vw * 16 / 9)); width: calc(min(96dvh, calc(100vw * 16 / 9)) * 9 / 16); border-radius: 26px; box-shadow: 0 30px 80px -30px rgba(79, 74, 99, .35); }
+  }
+
+  /* Watercolor wash, like the invitation's corners */
+  .wash { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+  .wash::before, .wash::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(9cqw); opacity: .75;
+  }
+  .wash::before { width: 80cqw; height: 50cqw; top: -14cqw; inset-inline-end: -26cqw; background: radial-gradient(var(--pink), transparent 70%); }
+  .wash::after  { width: 90cqw; height: 55cqw; bottom: -18cqw; inset-inline-start: -30cqw; background: radial-gradient(var(--blue), transparent 70%); }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+
+  /* Header bar: sound + back */
+  .bar { position: absolute; top: 2.2cqh; inset-inline: 4cqw; z-index: 6; display: flex; justify-content: space-between; pointer-events: none; }
+  .round {
+    pointer-events: auto; width: 10.5cqw; height: 10.5cqw; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(255, 253, 251, .85); box-shadow: 0 0 0 1.5px var(--line), 0 4px 12px -6px rgba(79,74,99,.4);
+    transition: opacity .3s, transform .2s;
+  }
+  .round:active { transform: scale(.92); }
+  .round svg { width: 5cqw; height: 5cqw; }
+  .round[hidden] { display: grid; opacity: 0; pointer-events: none; }
+
+  /* Screens */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; visibility: hidden;
+    transform: translateX(-8%);
+    filter: blur(6px);
+    transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1), filter .5s, visibility 0s .6s;
+  }
+  .screen.on { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1), filter .5s; }
+  .screen.leave-back { transform: translateX(8%); }
+
+  /* Cover */
+  .cover { background: url("assets/invitation.jpg") center / 100% 100% no-repeat; cursor: pointer; }
+  .cover .stamp {
+    position: absolute; top: 25cqh; inset-inline: 0; text-align: center;
+    font-family: var(--display); font-weight: 700; color: var(--ink);
+  }
+  .cover .stamp small { display: block; font-family: var(--body); font-weight: 600; font-size: 3.4cqw; color: var(--gold); letter-spacing: 0; }
+  .cover .stamp b { display: block; font-size: 8cqw; line-height: 1.3; }
+  .open {
+    position: absolute; bottom: 30.5cqh; inset-inline: 0; margin-inline: auto; width: max-content;
+    padding: 1.3cqh 7cqw; border-radius: 999px;
+    background: var(--paper); color: var(--ink);
+    font-weight: 600; font-size: 4.2cqw;
+    box-shadow: 0 0 0 1.5px var(--gold-soft), 0 8px 20px -10px rgba(201, 162, 74, .9);
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+
+  /* Question layout */
+  .bows { position: absolute; top: 0; inset-inline: 0; height: 24cqh; pointer-events: none; z-index: -1; }
+  .bows i {
+    position: absolute; top: -1cqh; width: 30cqw; aspect-ratio: 235 / 265; background: center / contain no-repeat;
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent);
+    mix-blend-mode: multiply;
+  }
+  .bows .b { inset-inline-end: 0; background-image: url("assets/bow-blue.jpg"); transform: rotate(-6deg); }
+  .bows .p { inset-inline-start: 0; background-image: url("assets/bow-pink.jpg"); transform: rotate(6deg); }
+
+  .line { width: 62cqw; margin-top: 7.5cqh; flex: none; }
+  .line svg { width: 100%; height: auto; overflow: visible; display: block; }
+  .line .peg { transition: transform .5s cubic-bezier(.3,1.6,.5,1), fill .4s; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+  .line .peg.on { transform: scaleY(1); }
+
+  .body { flex: 1; min-height: 0; width: 100%; padding: 1.5cqh 7cqw 3cqh; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .eyebrow { font-size: 3.4cqw; color: var(--gold); font-weight: 600; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: 8.4cqw; line-height: 1.45; text-wrap: balance; }
+  .sub { font-size: 3.7cqw; color: var(--ink-soft); }
+  .main { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2cqh; }
+
+  .next {
+    flex: none; width: 100%; padding: 1.8cqh 4cqw; border-radius: 999px;
+    background: var(--ink); color: var(--paper); font-weight: 600; font-size: 4.6cqw;
+    transition: opacity .25s, transform .2s;
+  }
+  .next:active { transform: scale(.98); }
+  .next[disabled] { opacity: .28; cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  /* Q1: the hanging shoes */
+  .shoes { position: relative; width: 84cqw; aspect-ratio: 394 / 300; direction: ltr; }
+  .shoes img { width: 100%; height: 100%; display: block; transform-origin: 50% 3%; animation: sway 3.4s ease-in-out infinite; }
+  .shoes.picked img { animation: swing .9s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes sway { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+  @keyframes swing { 0% { transform: rotate(0); } 30% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+  .shoes button { position: absolute; top: 18%; bottom: 0; width: 50%; border-radius: 20px; }
+  .shoes .boy { left: 0; } .shoes .girl { right: 0; }
+  .team { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; width: 100%; direction: ltr; }
+  .team button {
+    direction: rtl; padding: 1.5cqh 2cqw; border-radius: 4cqw;
+    font-family: var(--display); font-weight: 700; font-size: 6cqw; line-height: 1.4;
+    background: var(--paper); box-shadow: 0 0 0 2px var(--line);
+    transition: background .3s, box-shadow .3s, transform .3s;
+  }
+  .team .boy { color: var(--blue-deep); } .team .girl { color: var(--pink-deep); }
+  .team .boy[aria-pressed="true"] { background: var(--blue-wash); box-shadow: 0 0 0 3px var(--blue); transform: translateY(-3px); }
+  .team .girl[aria-pressed="true"] { background: var(--pink-wash); box-shadow: 0 0 0 3px var(--pink); transform: translateY(-3px); }
+
+  /* Q2: weight with the balloon bear */
+  .sky { position: relative; width: 100%; flex: 1; min-height: 0; }
+  .sky img { position: absolute; left: 50%; width: 30cqw; transform: translateX(-50%); transition: bottom .45s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 10px 10px rgba(79,74,99,.12)); }
+  .readout { font-family: var(--display); font-weight: 700; font-size: 13cqw; line-height: 1; direction: ltr; }
+  .readout span { font-size: 5cqw; color: var(--ink-soft); margin-inline-start: 1.5cqw; }
+  .range { width: 100%; direction: ltr; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 9cqw; background: transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2.2cqw; border-radius: 9px; background: linear-gradient(90deg, var(--blue), var(--gold-soft), var(--pink)); }
+  input[type=range]::-moz-range-track { height: 2.2cqw; border-radius: 9px; background: linear-gradient(90deg, var(--blue), var(--gold-soft), var(--pink)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8cqw; height: 8cqw; margin-top: -2.9cqw; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2.5px var(--gold), 0 4px 10px rgba(79,74,99,.25); }
+  input[type=range]::-moz-range-thumb { width: 8cqw; height: 8cqw; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2.5px var(--gold), 0 4px 10px rgba(79,74,99,.25); }
+  .ends { display: flex; justify-content: space-between; font-size: 3.3cqw; color: var(--ink-soft); direction: ltr; }
+
+  /* Chip answers */
+  .chips { display: flex; flex-direction: column; gap: 1.4cqh; width: 100%; }
+  .chips.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    position: relative; padding: 1.7cqh 5cqw; border-radius: 5cqw;
+    background: var(--paper); box-shadow: 0 0 0 2px var(--line);
+    font-weight: 600; font-size: 4.6cqw; text-align: center;
+    transition: background .25s, box-shadow .25s, transform .2s, color .25s;
+  }
+  .chips.row .chip { flex: 1 1 26%; padding-inline: 2cqw; }
+  .chip small { display: block; font-weight: 400; font-size: 3.3cqw; color: var(--ink-soft); line-height: 1.5; }
+  .chip:active { transform: scale(.98); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+  .chip[aria-pressed="true"] small { color: var(--gold-soft); }
+
+  .peek { position: absolute; width: 24cqw; pointer-events: none; z-index: -1; opacity: .95; }
+  .peek.r { inset-inline-start: -2cqw; bottom: 12cqh; }
+  .peek.l { inset-inline-end: -1cqw; bottom: 12cqh; }
+
+  .field {
+    width: 100%; padding: 1.7cqh 5cqw; border-radius: 5cqw;
+    background: var(--paper); border: 2px solid var(--line); outline: none;
+    font-size: 4.6cqw; font-weight: 600; text-align: center; resize: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  textarea.field { font-weight: 400; line-height: 1.8; height: 22cqh; text-align: start; }
+  .field::placeholder { color: #c3bccb; font-weight: 400; }
+  .field:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 162, 74, .15); }
+  .count { align-self: flex-end; font-size: 3.2cqw; color: var(--ink-soft); margin-top: -1.4cqh; direction: ltr; }
+
+  /* Ticket */
+  .ticket-wrap { width: 76cqw; aspect-ratio: 4 / 5; border-radius: 4cqw; overflow: hidden; box-shadow: 0 16px 40px -18px rgba(79,74,99,.45), 0 0 0 1.5px var(--line); transform: rotate(-1.5deg); }
+  #ticket { width: 100%; height: 100%; display: block; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5cqw; width: 100%; }
+  .ghost { padding: 1.5cqh 2cqw; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 2px var(--line); font-weight: 600; font-size: 3.9cqw; }
+  .ghost:active { transform: scale(.98); }
+
+  /* Hold to reveal */
+  .hold-wrap { position: relative; width: 74cqw; aspect-ratio: 1; display: grid; place-items: center; touch-action: none; -webkit-touch-callout: none; }
+  .hold-wrap svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+  .ring .track { stroke: var(--line); }
+  .ring .fill { stroke: url(#goldGrad); stroke-dasharray: 289; stroke-dashoffset: 289; }
+  .hold {
+    position: relative; width: 80%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #fff, var(--paper) 60%, var(--pink-wash));
+    box-shadow: 0 0 0 1.5px var(--gold-soft), 0 20px 40px -20px rgba(201,162,74,.8);
+    display: grid; place-items: center; overflow: hidden;
+    transition: transform .2s;
+    -webkit-touch-callout: none;
+  }
+  .hold img { width: 92%; pointer-events: none; transform-origin: 50% 5%; animation: sway 3.4s ease-in-out infinite; }
+  .hold.pressing { transform: scale(.96); }
+  .hold-tip { font-family: var(--display); font-weight: 700; font-size: 6.6cqw; line-height: 1.5; }
+  .hold-tip small { display: block; font-family: var(--body); font-weight: 400; font-size: 3.6cqw; color: var(--ink-soft); }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 7; transition: opacity .5s; }
+  .flash.on { opacity: 1; transition: opacity .12s; }
+
+  /* Video */
+  .video { background: #17121a; justify-content: center; }
+  .video video { width: 100%; height: 100%; object-fit: contain; background: #17121a; }
+
+  /* End */
+  .end .kids { width: 86cqw; margin-top: auto; -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 62%, transparent 100%); mix-blend-mode: multiply; }
+  .end .body { flex: none; }
+  .mine { width: 100%; padding: 1.6cqh 5cqw; border-radius: 5cqw; background: rgba(255,253,251,.8); box-shadow: 0 0 0 1.5px var(--line); font-size: 3.9cqw; text-align: start; }
+  .mine b { font-weight: 600; }
+  .mine .t-boy { color: var(--blue-deep); } .mine .t-girl { color: var(--pink-deep); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="wash"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="flash" id="flash"></div>
+
+  <div class="bar">
+    <button class="round" id="back" hidden aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button class="round" id="sound" aria-label="الصوت" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="mute" d="M3 3l18 18" opacity="0"/></svg>
+    </button>
+  </div>
+
+  <!-- Cover: the invitation itself -->
+  <section class="screen cover on" data-screen="cover" role="button" tabindex="0" aria-label="افتحوا الدعوة">
+    <div class="stamp"><small>بدنا توقعاتكم</small><b>مين جاي؟</b></div>
+    <span class="open">افتحوا الدعوة</span>
+  </section>
+
+  <!-- Q1 · Team -->
+  <section class="screen" data-screen="team" data-step="1">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <div class="body">
+      <p class="eyebrow">السؤال الأول</p>
+      <h2>إنتو مع أنهي فريق؟</h2>
+      <p class="sub">اختاروا الحذاء اللي قلبكم معه</p>
+      <div class="main">
+        <div class="shoes" id="shoes">
+          <img src="assets/shoes.png" alt="حذاء ولد أزرق وحذاء بنت زهري">
+          <button class="boy" data-key="team" data-value="boy" aria-label="فريق الولد"></button>
+          <button class="girl" data-key="team" data-value="girl" aria-label="فريق البنت"></button>
+        </div>
+        <div class="team">
+          <button class="boy" data-key="team" data-value="boy" aria-pressed="false">فريق الولد</button>
+          <button class="girl" data-key="team" data-value="girl" aria-pressed="false">فريق البنت</button>
+        </div>
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q2 · Weight -->
+  <section class="screen" data-screen="weight" data-step="2">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <div class="body">
+      <p class="eyebrow">السؤال الثاني</p>
+      <h2>قدّيش رح يكون وزنه؟</h2>
+      <p class="sub">كل ما خفّ، طار الدبدوب أعلى</p>
+      <div class="main">
+        <div class="sky"><img id="floater" src="assets/bear-blue-2.png" alt=""></div>
+        <div class="readout" id="kg">3.2<span>كغ</span></div>
+        <div class="range">
+          <input type="range" id="weightIn" min="2" max="4.5" step="0.1" value="3.2" aria-label="الوزن بالكيلو">
+          <div class="ends"><span>2 كغ</span><span>4.5 كغ</span></div>
+        </div>
+      </div>
+      <button class="next">التالي</button>
+    </div>
+  </section>
+
+  <!-- Q3 · Timing -->
+  <section class="screen" data-screen="timing" data-step="3">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <img class="peek r" src="assets/bear-pink-1.png" alt="">
+    <div class="body">
+      <p class="eyebrow">السؤال الثالث</p>
+      <h2>إمتى رح يشرّف؟</h2>
+      <p class="sub">بالنسبة لموعد الولادة</p>
+      <div class="main">
+        <div class="chips">
+          <button class="chip" data-key="timing" data-value="قبل الموعد" aria-pressed="false">قبل الموعد<small>مستعجل يشوفنا</small></button>
+          <button class="chip" data-key="timing" data-value="بموعده بالزبط" aria-pressed="false">بموعده بالزبط<small>دقيق من أول يوم</small></button>
+          <button class="chip" data-key="timing" data-value="بعد الموعد" aria-pressed="false">بعد الموعد<small>بحب يتدلّع</small></button>
+        </div>
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q4 · Hair -->
+  <section class="screen" data-screen="hair" data-step="4">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <img class="peek l" src="assets/bear-blue-1.png" alt="">
+    <div class="body">
+      <p class="eyebrow">السؤال الرابع</p>
+      <h2>شعره رح يكون…</h2>
+      <p class="sub">أول ما يطلّ علينا</p>
+      <div class="main">
+        <div class="chips">
+          <button class="chip" data-key="hair" data-value="كثيف وغامق" aria-pressed="false">كثيف وغامق</button>
+          <button class="chip" data-key="hair" data-value="خفيف وفاتح" aria-pressed="false">خفيف وفاتح</button>
+          <button class="chip" data-key="hair" data-value="أقرع ومهضوم" aria-pressed="false">أقرع ومهضوم</button>
+        </div>
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q5 · Who spoils -->
+  <section class="screen" data-screen="spoil" data-step="5">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <img class="peek r" src="assets/bear-pink-2.png" alt="">
+    <div class="body">
+      <p class="eyebrow">السؤال الخامس</p>
+      <h2>مين رح يدلّعه أكتر؟</h2>
+      <p class="sub">اختاروا أو اكتبوا اسم</p>
+      <div class="main">
+        <div class="chips row">
+          <button class="chip" data-key="spoil" data-value="تيتا" aria-pressed="false">تيتا</button>
+          <button class="chip" data-key="spoil" data-value="سيدو" aria-pressed="false">سيدو</button>
+          <button class="chip" data-key="spoil" data-value="لين" aria-pressed="false">لين</button>
+        </div>
+        <input class="field" id="spoilIn" type="text" maxlength="20" autocomplete="off" placeholder="أو اكتبوا اسم ثاني" aria-label="اسم ثاني">
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q6 · Wish + name -->
+  <section class="screen" data-screen="wish" data-step="6">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <div class="body">
+      <p class="eyebrow">آخر سؤال</p>
+      <h2>اكتبوا أمنية للبيبي</h2>
+      <p class="sub">رح تنحط ببطاقة توقعكم</p>
+      <div class="main">
+        <textarea class="field" id="wishIn" maxlength="90" placeholder="مثلاً: تكبر بصحة وتملّي البيت ضحك" aria-label="الأمنية"></textarea>
+        <span class="count" id="wishCount">0/90</span>
+        <input class="field" id="guestIn" type="text" maxlength="20" autocomplete="off" placeholder="اسمك" aria-label="اسمك">
+      </div>
+      <button class="next" disabled>اعملوا بطاقتي</button>
+    </div>
+  </section>
+
+  <!-- Ticket -->
+  <section class="screen" data-screen="card">
+    <div class="body" style="padding-top: 9cqh">
+      <p class="eyebrow">بطاقة توقعكم جاهزة</p>
+      <div class="main">
+        <div class="ticket-wrap"><canvas id="ticket" width="1080" height="1350"></canvas></div>
+        <div class="acts">
+          <button class="ghost" id="saveCard">احفظ البطاقة</button>
+          <button class="ghost" id="waCard">ابعتها واتساب</button>
+        </div>
+      </div>
+      <button class="next">يلا نكشف</button>
+    </div>
+  </section>
+
+  <!-- Hold to reveal -->
+  <section class="screen" data-screen="hold">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="body" style="padding-top: 14cqh">
+      <div class="hold-tip" id="holdTip">اضغطوا مطوّل عالحذاء<small>لحد ما تكمل الدائرة الذهبية</small></div>
+      <div class="main">
+        <div class="hold-wrap" id="holdWrap">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8d39a"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#e07b9d"/></linearGradient></defs>
+            <circle class="track" cx="50" cy="50" r="46"/>
+            <circle class="fill" id="ringFill" cx="50" cy="50" r="46"/>
+          </svg>
+          <button class="hold" id="hold" aria-label="اضغط مطوّل للكشف"><img src="assets/shoes.png" alt=""></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video -->
+  <section class="screen video" data-screen="video">
+    <video id="video" playsinline controls preload="auto" src="../assets/reveal.mp4"></video>
+  </section>
+
+  <!-- End -->
+  <section class="screen end" data-screen="end">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="body" style="padding-top: 12cqh">
+      <h2>شكراً إنكم شاركتونا الفرحة</h2>
+      <p class="sub">هيك كان توقعكم</p>
+      <div class="mine" id="mine" style="margin-top: 2cqh"></div>
+      <div class="acts" style="margin-top: 2cqh">
+        <button class="ghost" id="replay">شوفوا الفيديو</button>
+        <button class="ghost" id="restart">من الأول</button>
+      </div>
+    </div>
+    <img class="kids" src="assets/kids.jpg" alt="">
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const stage = $('#stage');
+  const screens = Object.fromEntries([...document.querySelectorAll('.screen')].map(s => [s.dataset.screen, s]));
+  const order = ['cover', 'team', 'weight', 'timing', 'hair', 'spoil', 'wish', 'card', 'hold', 'video', 'end'];
+  const A = { team: '', weight: '3.2', timing: '', hair: '', spoil: '', wish: '', guest: '' };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 'cover';
+
+  /* ---------- Clothesline progress (6 pegs) ---------- */
+  const lineSVG = step => {
+    const pegs = [...Array(6)].map((_, i) => {
+      const x = 12 + i * 15.2, y = 8 + Math.sin((i + .5) / 6 * Math.PI) * 5;
+      const fill = i % 2 ? '#f3a9c0' : '#a7d2ef';
+      const on = i < step ? ' on' : '';
+      return `<g class="peg${on}" style="transition-delay:${i < step ? (i === step - 1 ? .25 : 0) : 0}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" stroke="#c9a24a" stroke-width=".7"/><path d="M${x} ${y + 11.5} c-4-3-5.5-5.4-3.4-7.2 1.4-1.2 2.9-.4 3.4.6 .5-1 2-1.8 3.4-.6 2.1 1.8.6 4.2-3.4 7.2z" fill="${fill}"/></g>`;
+    }).join('');
+    return `<svg viewBox="0 0 100 24" aria-label="سؤال ${step} من 6"><path d="M2 4 Q50 22 98 4" fill="none" stroke="#8a849c" stroke-width=".6"/>${pegs}</svg>`;
+  };
+  document.querySelectorAll('[data-step]').forEach(s => { s.querySelector('.line').innerHTML = lineSVG(+s.dataset.step - 1); });
+  const lightPeg = s => { const st = +s.dataset.step; if (st) setTimeout(() => { const p = s.querySelectorAll('.peg')[st - 1]; p && p.classList.add('on'); }, 350); };
+
+  /* ---------- Navigation ---------- */
+  const back = $('#back');
+  function go(name, dir = 1) {
+    const prev = screens[current];
+    prev.classList.toggle('leave-back', dir < 0);
+    prev.classList.remove('on');
+    current = name;
+    const s = screens[name];
+    s.classList.remove('leave-back');
+    s.classList.add('on');
+    back.hidden = !['team', 'weight', 'timing', 'hair', 'spoil', 'wish', 'card'].includes(name);
+    if (s.dataset.step) lightPeg(s);
+    if (name === 'card') drawTicket();
+    if (name === 'end') fillEnd();
+    fx.mode(name === 'hold' ? 'hold' : 'idle');
+  }
+  const step = d => go(order[order.indexOf(current) + d], d);
+  back.addEventListener('click', () => step(-1));
+  document.querySelectorAll('.next').forEach(b => b.addEventListener('click', () => { snd.tick(); step(1); }));
+
+  /* ---------- Sound (Web Audio, all synthesized) ---------- */
+  const snd = (() => {
+    let ctx, master, on = true, loop = null;
+    const ensure = () => {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+    const tone = (f, t, dur, vol = .12, type = 'sine') => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+    };
+    // A soft original music-box figure (D major pentatonic), loops quietly
+    const notes = [74, 78, 81, 86, 83, 81, 78, 81, 74, 76, 78, 83, 81, 78, 76, 74];
+    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+    return {
+      ensure,
+      get on() { return on; },
+      toggle() { on = !on; if (!on) this.stopLoop(); else if (['team','weight','timing','hair','spoil','wish','card'].includes(current)) this.startLoop(); return on; },
+      startLoop() {
+        if (!on || loop) return; ensure();
+        let i = 0, next = ctx.currentTime + .1;
+        loop = setInterval(() => {
+          while (next < ctx.currentTime + .3) { tone(mtof(notes[i % notes.length]), next, 1.4, .05, 'triangle'); if (i % 4 === 0) tone(mtof(notes[i % notes.length] - 24), next, 1.8, .03); next += .42; i++; }
+        }, 100);
+      },
+      stopLoop() { clearInterval(loop); loop = null; },
+      tick() { if (!on || !ctx) return; tone(1320, ctx.currentTime, .12, .05); },
+      pop() { if (!on || !ctx) return; const t = ctx.currentTime; tone(880, t, .18, .08); tone(1320, t + .07, .25, .06); },
+      beat(strength) { if (!on || !ctx) return; const t = ctx.currentTime; tone(58, t, .16, .35 * strength); tone(52, t + .17, .2, .25 * strength); },
+      chime() { if (!on || !ctx) return; const t = ctx.currentTime; [74, 78, 81, 86, 90].forEach((m, i) => tone(mtof(m), t + i * .07, 2.2, .09)); }
+    };
+  })();
+  const soundBtn = $('#sound');
+  soundBtn.addEventListener('click', () => {
+    snd.ensure(); const on = snd.toggle();
+    soundBtn.setAttribute('aria-pressed', on);
+    soundBtn.querySelector('.mute').setAttribute('opacity', on ? 0 : 1);
+  });
+
+  /* ---------- Glitter + confetti canvas ---------- */
+  const fx = (() => {
+    const c = $('#fx'), g = c.getContext('2d');
+    let W, H, dpr, specks = [], bits = [], mode = 'idle', boost = 0;
+    const gold = ['#c9a24a', '#e8d39a', '#d9b45e', '#b8913c'];
+    const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const speck = () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .4, vy: Math.random() * .25 + .08, ph: Math.random() * 6.28, col: gold[Math.random() * 4 | 0] });
+    resize(); addEventListener('resize', resize);
+    for (let i = 0; i < (reduced ? 25 : 70); i++) specks.push(speck());
+    const burst = () => {
+      const cols = ['#f3a9c0', '#e07b9d', '#a7d2ef', '#5d9fd3', '#c9a24a', '#e8d39a', '#ffffff'];
+      for (let i = 0; i < (reduced ? 40 : 220); i++) {
+        const a = Math.random() * Math.PI * 2, v = Math.random() * 9 + 4;
+        bits.push({ x: W / 2, y: H * .55, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: Math.random() * 7 + 4, h: Math.random() * 4 + 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, col: cols[Math.random() * cols.length | 0], heart: Math.random() < .25, life: 1 });
+      }
+    };
+    const heart = (x, y, s) => { g.beginPath(); g.moveTo(x, y + s * .3); g.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); g.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s); g.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3); g.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); g.fill(); };
+    let t = 0;
+    const frame = () => {
+      t += .016; g.clearRect(0, 0, W, H);
+      const sp = 1 + boost * 6;
+      for (const s of specks) {
+        s.y += s.vy * sp; s.x += Math.sin(t + s.ph) * .15 * sp;
+        if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+        const a = (Math.sin(t * 2 + s.ph) + 1) / 2 * (mode === 'hold' ? .9 : .55) + boost * .3;
+        g.globalAlpha = Math.min(a, 1); g.fillStyle = s.col;
+        g.beginPath(); g.arc(s.x, s.y, s.r * (1 + boost), 0, 6.283); g.fill();
+      }
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i]; b.vy += .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .004;
+        if (b.y > H + 20 || b.life <= 0) { bits.splice(i, 1); continue; }
+        g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = b.col;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.rot);
+        b.heart ? heart(0, -b.w / 2, b.w * 1.3) : g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        g.restore();
+      }
+      g.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return { burst, mode: m => { mode = m; }, set boost(v) { boost = v; } };
+  })();
+
+  /* ---------- Cover ---------- */
+  const openCover = () => { snd.ensure(); snd.startLoop(); snd.pop(); go('team'); };
+  screens.cover.addEventListener('click', openCover);
+  screens.cover.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); } });
+
+  /* ---------- Choices ---------- */
+  document.querySelectorAll('[data-value]').forEach(btn => btn.addEventListener('click', () => {
+    const scr = btn.closest('.screen'), key = btn.dataset.key, val = btn.dataset.value;
+    A[key] = val;
+    scr.querySelectorAll(`[data-key="${key}"]`).forEach(b => b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b.dataset.value === val));
+    scr.querySelector('.next').disabled = false;
+    if (key === 'spoil') $('#spoilIn').value = '';
+    if (key === 'team') { const sh = $('#shoes'); sh.classList.remove('picked'); void sh.offsetWidth; sh.classList.add('picked'); }
+    snd.pop();
+    if (navigator.vibrate) navigator.vibrate(12);
+  }));
+
+  /* Weight: the bear floats higher as the guess gets lighter */
+  const wIn = $('#weightIn'), kg = $('#kg'), floater = $('#floater');
+  const setWeight = () => {
+    const v = parseFloat(wIn.value); A.weight = v.toFixed(1);
+    kg.firstChild.nodeValue = A.weight;
+    const k = (4.5 - v) / 2.5; // 0 heavy → 1 light
+    floater.style.bottom = `calc((100% - 44cqw) * ${k.toFixed(3)})`;
+  };
+  wIn.addEventListener('input', () => { setWeight(); if (navigator.vibrate) navigator.vibrate(4); });
+  setWeight();
+
+  /* Free text for who spoils */
+  const spoilIn = $('#spoilIn');
+  spoilIn.addEventListener('input', () => {
+    const v = spoilIn.value.trim();
+    screens.spoil.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    A.spoil = v; screens.spoil.querySelector('.next').disabled = !v;
+  });
+
+  /* Wish + guest */
+  const wishIn = $('#wishIn'), guestIn = $('#guestIn'), wishNext = screens.wish.querySelector('.next');
+  const checkWish = () => {
+    A.wish = wishIn.value.trim(); A.guest = guestIn.value.trim();
+    $('#wishCount').textContent = `${wishIn.value.length}/90`;
+    wishNext.disabled = !(A.wish && A.guest);
+  };
+  wishIn.addEventListener('input', checkWish); guestIn.addEventListener('input', checkWish);
+
+  /* ---------- Ticket (Canvas 2D) ---------- */
+  const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  const assets = Promise.all(['assets/bow-blue.jpg', 'assets/bow-pink.jpg', 'assets/shoes.png'].map(img));
+  const teamText = () => A.team === 'boy' ? 'ولد' : 'بنت';
+  function wrap(g, text, maxW) {
+    const words = text.split(/\s+/), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines.slice(0, 3);
+  }
+  async function drawTicket() {
+    const c = $('#ticket'), g = c.getContext('2d'), W = 1080, H = 1350;
+    await Promise.all([document.fonts.load('700 60px "El Messiri"'), document.fonts.load('400 40px "Readex Pro"'), document.fonts.load('600 40px "Readex Pro"')]).catch(() => {});
+    const [bowB, bowP, shoes] = await assets;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#fffdfb'; g.fillRect(0, 0, W, H);
+    const blob = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,253,251,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+    blob(1000, 60, 420, 'rgba(243,169,192,.55)'); blob(80, 1300, 480, 'rgba(167,210,239,.6)');
+    g.fillStyle = '#c9a24a';
+    for (let i = 0; i < 160; i++) { g.globalAlpha = Math.random() * .6 + .2; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 3 + .8, 0, 6.283); g.fill(); }
+    g.globalAlpha = 1;
+    // Bows with a soft round fade, so their watercolor square never shows
+    const softBow = (im, x, y, w, h) => {
+      if (!im) return;
+      const o = document.createElement('canvas'); o.width = w; o.height = h;
+      const og = o.getContext('2d'); og.drawImage(im, 0, 0, w, h);
+      og.globalCompositeOperation = 'destination-in';
+      const m = og.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.min(w, h) / 2);
+      m.addColorStop(0, '#000'); m.addColorStop(.62, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      og.fillStyle = m; og.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'multiply'; g.drawImage(o, x, y); g.globalCompositeOperation = 'source-over';
+    };
+    softBow(bowB, 20, 0, 300, 338);
+    softBow(bowP, 750, 10, 310, 316);
+    g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#4f4a63';
+    g.font = '600 34px "Readex Pro"'; g.fillStyle = '#c9a24a'; g.fillText('بطاقة توقّع', W / 2, 330);
+    g.font = '700 82px "El Messiri"'; g.fillStyle = '#4f4a63'; g.fillText(A.guest, W / 2, 425);
+    const rows = [['فريق', 'فريق ال' + teamText()], ['الوزن', A.weight + ' كغ'], ['الموعد', A.timing], ['الشعر', A.hair], ['أكتر واحد بدلّعه', A.spoil]];
+    let y = 520; g.textAlign = 'right';
+    rows.forEach(([k, v], i) => {
+      g.font = '400 34px "Readex Pro"'; g.fillStyle = '#8a849c'; g.fillText(k, W - 120, y);
+      g.textAlign = 'left'; g.font = '700 46px "El Messiri"';
+      g.fillStyle = i === 0 ? (A.team === 'boy' ? '#5d9fd3' : '#e07b9d') : '#4f4a63';
+      g.fillText(v, 120, y + 2); g.textAlign = 'right';
+      if (i < rows.length - 1) { g.strokeStyle = '#ece4ea'; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(120, y + 34); g.lineTo(W - 120, y + 34); g.stroke(); g.setLineDash([]); }
+      y += 86;
+    });
+    g.textAlign = 'center'; g.font = '400 38px "Readex Pro"'; g.fillStyle = '#4f4a63';
+    const lines = wrap(g, '«' + A.wish + '»', W - 260);
+    lines.forEach((l, i) => g.fillText(l, W / 2, 990 + i * 58));
+    if (shoes) g.drawImage(shoes, W / 2 - 150, 1110, 300, 228);
+  }
+  const ticketBlob = () => new Promise(r => $('#ticket').toBlob(r, 'image/png'));
+  $('#saveCard').addEventListener('click', async () => {
+    const blob = await ticketBlob(); if (!blob) return;
+    const file = new File([blob], 'توقعي.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'توقعي للبيبي' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'توقعي.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('#waCard').addEventListener('click', () => {
+    const text = `توقعي للبيبي\nأنا: ${A.guest}\nفريق: ال${teamText()}\nالوزن: ${A.weight} كغ\nالموعد: ${A.timing}\nالشعر: ${A.hair}\nأكتر واحد بدلّعه: ${A.spoil}\nأمنيتي: ${A.wish}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
+
+  /* ---------- Hold to reveal ---------- */
+  const hold = $('#hold'), ringFill = $('#ringFill'), holdTip = $('#holdTip'), video = $('#video');
+  const FULL = 289, DURATION = 3000;
+  let p = 0, pressing = false, last = 0, raf = 0, nextBeat = 0, done = false, unlocked = false;
+  const unlockVideo = () => {
+    if (unlocked) return; unlocked = true;
+    video.muted = true;
+    video.play().then(() => { video.pause(); video.currentTime = 0; video.muted = false; }).catch(() => { video.muted = false; });
+  };
+  const loopHold = now => {
+    const dt = last ? now - last : 16; last = now;
+    p = Math.max(0, Math.min(1, p + (pressing ? dt / DURATION : -dt / 600)));
+    ringFill.style.strokeDashoffset = FULL * (1 - p);
+    fx.boost = p;
+    hold.querySelector('img').style.animationDuration = (3.4 - p * 3) + 's';
+    if (pressing && now >= nextBeat) { snd.beat(.5 + p * .5); if (navigator.vibrate) navigator.vibrate(20 + p * 30); nextBeat = now + (900 - p * 620); }
+    if (p >= 1 && !done) { reveal(); return; }
+    if (pressing || p > 0) raf = requestAnimationFrame(loopHold); else { raf = 0; last = 0; }
+  };
+  const press = e => {
+    if (done) return; e.preventDefault();
+    if (e.pointerId !== undefined) hold.setPointerCapture(e.pointerId);
+    snd.ensure(); snd.stopLoop(); unlockVideo();
+    pressing = true; hold.classList.add('pressing'); nextBeat = 0;
+    holdTip.firstChild.nodeValue = 'كمّلوا… لا تتركوا';
+    if (!raf) { last = 0; raf = requestAnimationFrame(loopHold); }
+  };
+  const release = () => {
+    if (!pressing) return; pressing = false; hold.classList.remove('pressing');
+    if (!done) holdTip.firstChild.nodeValue = 'اضغطوا مطوّل عالحذاء';
+  };
+  hold.addEventListener('pointerdown', press);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => hold.addEventListener(ev, release));
+  hold.addEventListener('contextmenu', e => e.preventDefault());
+  hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
+  hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
+
+  function reveal() {
+    done = true; pressing = false; raf = 0; fx.boost = 0;
+    hold.classList.remove('pressing'); holdTip.firstChild.nodeValue = 'يلااا!';
+    snd.chime(); if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    const fl = $('#flash'); fl.classList.add('on');
+    setTimeout(() => { fl.classList.remove('on'); fx.burst(); }, 180);
+    setTimeout(() => { go('video'); video.currentTime = 0; video.play().catch(() => {}); }, 1500);
+  }
+  video.addEventListener('ended', () => setTimeout(() => go('end'), 600));
+
+  /* ---------- End ---------- */
+  function fillEnd() {
+    const cls = A.team === 'boy' ? 't-boy' : 't-girl';
+    $('#mine').innerHTML = '';
+    const lines = [['أنا', A.guest], ['توقّعت', 'فريق ال' + teamText(), cls], ['بوزن', A.weight + ' كغ']];
+    lines.forEach(([k, v, c]) => { const d = document.createElement('div'); d.append(k + ': '); const b = document.createElement('b'); b.textContent = v; if (c) b.className = c; d.append(b); $('#mine').append(d); });
+    fx.burst();
+  }
+  $('#replay').addEventListener('click', () => { go('video', -1); video.currentTime = 0; video.play().catch(() => {}); });
+  $('#restart').addEventListener('click', () => {
+    done = false; p = 0; ringFill.style.strokeDashoffset = FULL;
+    holdTip.firstChild.nodeValue = 'اضغطوا مطوّل عالحذاء';
+    go('cover', -1);
+  });
+
+  /* Test hook: #screen jumps straight to a screen */
+  const jump = location.hash.slice(1);
+  if (screens[jump]) {
+    Object.assign(A, { team: 'girl', timing: 'بموعده بالزبط', hair: 'كثيف وغامق', spoil: 'لين', wish: 'تكبر بصحة وتملّي البيت ضحك وفرح', guest: 'خالتو سمر' });
+    go(jump);
+  }
+})();
+</script>
+</body>
+</html>
