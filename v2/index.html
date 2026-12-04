@@ -307,69 +307,8 @@
     </div>
   </section>
 
-  <!-- Q3 · Timing -->
-  <section class="screen" data-screen="timing" data-step="3">
-    <div class="bows"><i class="b"></i><i class="p"></i></div>
-    <div class="line"></div>
-    <img class="peek r" src="assets/bear-pink-1.png" alt="">
-    <div class="body">
-      <p class="eyebrow">السؤال الثالث</p>
-      <h2>إمتى رح يشرّف؟</h2>
-      <p class="sub">بالنسبة لموعد الولادة</p>
-      <div class="main">
-        <div class="chips">
-          <button class="chip" data-key="timing" data-value="قبل الموعد" aria-pressed="false">قبل الموعد<small>مستعجل يشوفنا</small></button>
-          <button class="chip" data-key="timing" data-value="بموعده بالزبط" aria-pressed="false">بموعده بالزبط<small>دقيق من أول يوم</small></button>
-          <button class="chip" data-key="timing" data-value="بعد الموعد" aria-pressed="false">بعد الموعد<small>بحب يتدلّع</small></button>
-        </div>
-      </div>
-      <button class="next" disabled>التالي</button>
-    </div>
-  </section>
-
-  <!-- Q4 · Hair -->
-  <section class="screen" data-screen="hair" data-step="4">
-    <div class="bows"><i class="b"></i><i class="p"></i></div>
-    <div class="line"></div>
-    <img class="peek l" src="assets/bear-blue-1.png" alt="">
-    <div class="body">
-      <p class="eyebrow">السؤال الرابع</p>
-      <h2>شعره رح يكون…</h2>
-      <p class="sub">أول ما يطلّ علينا</p>
-      <div class="main">
-        <div class="chips">
-          <button class="chip" data-key="hair" data-value="كثيف وغامق" aria-pressed="false">كثيف وغامق</button>
-          <button class="chip" data-key="hair" data-value="خفيف وفاتح" aria-pressed="false">خفيف وفاتح</button>
-          <button class="chip" data-key="hair" data-value="أقرع ومهضوم" aria-pressed="false">أقرع ومهضوم</button>
-        </div>
-      </div>
-      <button class="next" disabled>التالي</button>
-    </div>
-  </section>
-
-  <!-- Q5 · Who spoils -->
-  <section class="screen" data-screen="spoil" data-step="5">
-    <div class="bows"><i class="b"></i><i class="p"></i></div>
-    <div class="line"></div>
-    <img class="peek r" src="assets/bear-pink-2.png" alt="">
-    <div class="body">
-      <p class="eyebrow">السؤال الخامس</p>
-      <h2>مين رح يدلّعه أكتر؟</h2>
-      <p class="sub">اختاروا أو اكتبوا اسم</p>
-      <div class="main">
-        <div class="chips row">
-          <button class="chip" data-key="spoil" data-value="تيتا" aria-pressed="false">تيتا</button>
-          <button class="chip" data-key="spoil" data-value="سيدو" aria-pressed="false">سيدو</button>
-          <button class="chip" data-key="spoil" data-value="لين" aria-pressed="false">لين</button>
-        </div>
-        <input class="field" id="spoilIn" type="text" maxlength="20" autocomplete="off" placeholder="أو اكتبوا اسم ثاني" aria-label="اسم ثاني">
-      </div>
-      <button class="next" disabled>التالي</button>
-    </div>
-  </section>
-
-  <!-- Q6 · Wish + name -->
-  <section class="screen" data-screen="wish" data-step="6">
+  <!-- Q3 · Wish + name -->
+  <section class="screen" data-screen="wish" data-step="3">
     <div class="bows"><i class="b"></i><i class="p"></i></div>
     <div class="line"></div>
     <div class="body">
@@ -444,20 +383,22 @@
   const $ = s => document.querySelector(s);
   const stage = $('#stage');
   const screens = Object.fromEntries([...document.querySelectorAll('.screen')].map(s => [s.dataset.screen, s]));
-  const order = ['cover', 'team', 'weight', 'timing', 'hair', 'spoil', 'wish', 'card', 'hold', 'video', 'end'];
-  const A = { team: '', weight: '3.2', timing: '', hair: '', spoil: '', wish: '', guest: '' };
+  const order = ['cover', 'team', 'weight', 'wish', 'card', 'hold', 'video', 'end'];
+  const QUESTIONS = ['team', 'weight', 'wish'];
+  const A = { team: '', weight: '3.2', wish: '', guest: '' };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 'cover';
 
-  /* ---------- Clothesline progress (6 pegs) ---------- */
+  /* ---------- Clothesline progress (one peg per question) ---------- */
+  const N = QUESTIONS.length;
   const lineSVG = step => {
-    const pegs = [...Array(6)].map((_, i) => {
-      const x = 12 + i * 15.2, y = 8 + Math.sin((i + .5) / 6 * Math.PI) * 5;
+    const pegs = [...Array(N)].map((_, i) => {
+      const x = 50 + (i - (N - 1) / 2) * 24, y = 8 + Math.sin((x / 100) * Math.PI) * 5;
       const fill = i % 2 ? '#f3a9c0' : '#a7d2ef';
       const on = i < step ? ' on' : '';
       return `<g class="peg${on}" style="transition-delay:${i < step ? (i === step - 1 ? .25 : 0) : 0}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" stroke="#c9a24a" stroke-width=".7"/><path d="M${x} ${y + 11.5} c-4-3-5.5-5.4-3.4-7.2 1.4-1.2 2.9-.4 3.4.6 .5-1 2-1.8 3.4-.6 2.1 1.8.6 4.2-3.4 7.2z" fill="${fill}"/></g>`;
     }).join('');
-    return `<svg viewBox="0 0 100 24" aria-label="سؤال ${step} من 6"><path d="M2 4 Q50 22 98 4" fill="none" stroke="#8a849c" stroke-width=".6"/>${pegs}</svg>`;
+    return `<svg viewBox="0 0 100 24" aria-label="سؤال ${step + 1} من ${N}"><path d="M2 4 Q50 22 98 4" fill="none" stroke="#8a849c" stroke-width=".6"/>${pegs}</svg>`;
   };
   document.querySelectorAll('[data-step]').forEach(s => { s.querySelector('.line').innerHTML = lineSVG(+s.dataset.step - 1); });
   const lightPeg = s => { const st = +s.dataset.step; if (st) setTimeout(() => { const p = s.querySelectorAll('.peg')[st - 1]; p && p.classList.add('on'); }, 350); };
@@ -472,7 +413,7 @@
     const s = screens[name];
     s.classList.remove('leave-back');
     s.classList.add('on');
-    back.hidden = !['team', 'weight', 'timing', 'hair', 'spoil', 'wish', 'card'].includes(name);
+    back.hidden = ![...QUESTIONS, 'card'].includes(name);
     if (s.dataset.step) lightPeg(s);
     if (name === 'card') drawTicket();
     if (name === 'end') fillEnd();
@@ -502,7 +443,7 @@
     return {
       ensure,
       get on() { return on; },
-      toggle() { on = !on; if (!on) this.stopLoop(); else if (['team','weight','timing','hair','spoil','wish','card'].includes(current)) this.startLoop(); return on; },
+      toggle() { on = !on; if (!on) this.stopLoop(); else if ([...QUESTIONS, 'card'].includes(current)) this.startLoop(); return on; },
       startLoop() {
         if (!on || loop) return; ensure();
         let i = 0, next = ctx.currentTime + .1;
@@ -578,7 +519,6 @@
     A[key] = val;
     scr.querySelectorAll(`[data-key="${key}"]`).forEach(b => b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b.dataset.value === val));
     scr.querySelector('.next').disabled = false;
-    if (key === 'spoil') $('#spoilIn').value = '';
     if (key === 'team') { const sh = $('#shoes'); sh.classList.remove('picked'); void sh.offsetWidth; sh.classList.add('picked'); }
     snd.pop();
     if (navigator.vibrate) navigator.vibrate(12);
@@ -594,14 +534,6 @@
   };
   wIn.addEventListener('input', () => { setWeight(); if (navigator.vibrate) navigator.vibrate(4); });
   setWeight();
-
-  /* Free text for who spoils */
-  const spoilIn = $('#spoilIn');
-  spoilIn.addEventListener('input', () => {
-    const v = spoilIn.value.trim();
-    screens.spoil.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    A.spoil = v; screens.spoil.querySelector('.next').disabled = !v;
-  });
 
   /* Wish + guest */
   const wishIn = $('#wishIn'), guestIn = $('#guestIn'), wishNext = screens.wish.querySelector('.next');
@@ -648,19 +580,21 @@
     g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#4f4a63';
     g.font = '600 34px "Readex Pro"'; g.fillStyle = '#c9a24a'; g.fillText('بطاقة توقّع', W / 2, 330);
     g.font = '700 82px "El Messiri"'; g.fillStyle = '#4f4a63'; g.fillText(A.guest, W / 2, 425);
-    const rows = [['فريق', 'فريق ال' + teamText()], ['الوزن', A.weight + ' كغ'], ['الموعد', A.timing], ['الشعر', A.hair], ['أكتر واحد بدلّعه', A.spoil]];
-    let y = 520; g.textAlign = 'right';
+    const rows = [['توقّع', 'فريق ال' + teamText()], ['الوزن', A.weight + ' كغ']];
+    let y = 560; g.textAlign = 'right';
     rows.forEach(([k, v], i) => {
-      g.font = '400 34px "Readex Pro"'; g.fillStyle = '#8a849c'; g.fillText(k, W - 120, y);
-      g.textAlign = 'left'; g.font = '700 46px "El Messiri"';
+      g.font = '400 38px "Readex Pro"'; g.fillStyle = '#8a849c'; g.fillText(k, W - 140, y);
+      g.textAlign = 'left'; g.font = '700 58px "El Messiri"';
       g.fillStyle = i === 0 ? (A.team === 'boy' ? '#5d9fd3' : '#e07b9d') : '#4f4a63';
-      g.fillText(v, 120, y + 2); g.textAlign = 'right';
-      if (i < rows.length - 1) { g.strokeStyle = '#ece4ea'; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(120, y + 34); g.lineTo(W - 120, y + 34); g.stroke(); g.setLineDash([]); }
-      y += 86;
+      g.fillText(v, 140, y + 4); g.textAlign = 'right';
+      g.strokeStyle = '#ece4ea'; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(140, y + 46); g.lineTo(W - 140, y + 46); g.stroke(); g.setLineDash([]);
+      y += 116;
     });
-    g.textAlign = 'center'; g.font = '400 38px "Readex Pro"'; g.fillStyle = '#4f4a63';
-    const lines = wrap(g, '«' + A.wish + '»', W - 260);
-    lines.forEach((l, i) => g.fillText(l, W / 2, 990 + i * 58));
+    g.textAlign = 'center'; g.font = '600 32px "Readex Pro"'; g.fillStyle = '#c9a24a';
+    g.fillText('أمنيتي للبيبي', W / 2, 840);
+    g.font = '400 40px "Readex Pro"'; g.fillStyle = '#4f4a63';
+    const lines = wrap(g, '«' + A.wish + '»', W - 280);
+    lines.forEach((l, i) => g.fillText(l, W / 2, 910 + i * 60));
     if (shoes) g.drawImage(shoes, W / 2 - 150, 1110, 300, 228);
   }
   const ticketBlob = () => new Promise(r => $('#ticket').toBlob(r, 'image/png'));
@@ -671,7 +605,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'توقعي.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
   $('#waCard').addEventListener('click', () => {
-    const text = `توقعي للبيبي\nأنا: ${A.guest}\nفريق: ال${teamText()}\nالوزن: ${A.weight} كغ\nالموعد: ${A.timing}\nالشعر: ${A.hair}\nأكتر واحد بدلّعه: ${A.spoil}\nأمنيتي: ${A.wish}`;
+    const text = `توقعي للبيبي\nأنا: ${A.guest}\nفريق: ال${teamText()}\nالوزن: ${A.weight} كغ\nأمنيتي: ${A.wish}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   });
 
@@ -740,7 +674,7 @@
   /* Test hook: #screen jumps straight to a screen */
   const jump = location.hash.slice(1);
   if (screens[jump]) {
-    Object.assign(A, { team: 'girl', timing: 'بموعده بالزبط', hair: 'كثيف وغامق', spoil: 'لين', wish: 'تكبر بصحة وتملّي البيت ضحك وفرح', guest: 'خالتو سمر' });
+    Object.assign(A, { team: 'girl', wish: 'تكبر بصحة وتملّي البيت ضحك وفرح', guest: 'خالتو سمر' });
     go(jump);
   }
 })();
