@@ -48,6 +48,7 @@
     height: min(100dvh, calc(100vw * 16 / 9));
     container-type: size;
     overflow: hidden;
+    overflow: clip; /* never let focus or an anchor scroll the card */
     background: var(--paper);
     isolation: isolate;
   }
@@ -222,6 +223,16 @@
   }
   .hold img { width: 92%; pointer-events: none; transform-origin: 50% 5%; animation: sway 3.4s ease-in-out infinite; }
   .hold.pressing { transform: scale(.96); }
+  .hold img { transition: opacity .3s, filter .3s; }
+  .hold-wrap.counting .hold img { opacity: .22; filter: blur(2px); }
+  .countdown {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-family: var(--display); font-weight: 700; font-size: 34cqw; line-height: 1;
+    color: var(--ink); direction: ltr;
+    text-shadow: 0 6px 24px rgba(201, 162, 74, .45);
+  }
+  .countdown.pop { animation: count-pop 1s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes count-pop { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 45% { transform: scale(1); } 100% { transform: scale(.92); opacity: .85; } }
   .hold-tip { font-family: var(--display); font-weight: 700; font-size: 6.6cqw; line-height: 1.5; }
   .hold-tip small { display: block; font-family: var(--body); font-weight: 400; font-size: 3.6cqw; color: var(--ink-soft); }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 7; transition: opacity .5s; }
@@ -381,7 +392,7 @@
   <section class="screen" data-screen="hold">
     <div class="bows"><i class="b"></i><i class="p"></i></div>
     <div class="body" style="padding-top: 14cqh">
-      <div class="hold-tip" id="holdTip">اضغطوا مطوّل عالحذاء<small>لحد ما تكمل الدائرة الذهبية</small></div>
+      <div class="hold-tip" id="holdTip">اضغطوا مطوّل عالحذاء<small>وعدّوا معنا 3، 2، 1</small></div>
       <div class="main">
         <div class="hold-wrap" id="holdWrap">
           <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -390,6 +401,7 @@
             <circle class="fill" id="ringFill" cx="50" cy="50" r="46"/>
           </svg>
           <button class="hold" id="hold" aria-label="اضغط مطوّل للكشف"><img src="assets/shoes.png" alt=""></button>
+          <div class="countdown" id="countdown" aria-live="assertive"></div>
         </div>
       </div>
     </div>
@@ -503,9 +515,20 @@
         if (!loop) return; loop = null;
         if (bgmGain) { fadeTo(0, secs); setTimeout(() => { if (!loop) bgm.pause(); }, secs * 1000 + 50); } else bgm.pause();
       },
-      tick() {},
       pop() {},
-      beat(strength) { if (!on || !ctx) return; const t = ctx.currentTime; tone(58, t, .16, .35 * strength); tone(52, t + .17, .2, .25 * strength); },
+      // Clock tick / tock: a short burst of filtered noise, like a wall clock
+      tick() { this.click(3200, .9); },
+      tock() { this.click(1500, .55); },
+      click(freq, vol) {
+        if (!on || !ctx) return;
+        const t = ctx.currentTime, len = Math.floor(ctx.sampleRate * .04);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 4;
+        const g = ctx.createGain(); g.gain.value = vol * 2.2;
+        src.connect(bp); bp.connect(g); g.connect(master); src.start(t);
+      },
       chime() {}
     };
   })();
@@ -669,27 +692,42 @@
   /* ---------- Hold to reveal ---------- */
   const hold = $('#hold'), ringFill = $('#ringFill'), holdTip = $('#holdTip'), video = $('#video');
   const FULL = 289, DURATION = 3000;
-  let p = 0, pressing = false, last = 0, raf = 0, nextBeat = 0, done = false, unlocked = false;
+  let p = 0, pressing = false, last = 0, raf = 0, done = false, unlocked = false;
   const unlockVideo = () => {
     if (unlocked) return; unlocked = true;
     video.muted = true;
     video.play().then(() => { video.pause(); video.currentTime = 0; video.muted = false; }).catch(() => { video.muted = false; });
   };
+  /* 3 · 2 · 1 countdown, one number per second of holding, with a clock tick-tock */
+  const countEl = $('#countdown');
+  let shown = 0, tockDone = false;
+  const showCount = n => {
+    shown = n;
+    countEl.textContent = n || '';
+    countEl.classList.remove('pop'); void countEl.offsetWidth;
+    if (n) countEl.classList.add('pop');
+    holdWrap.classList.toggle('counting', !!n);
+  };
+  const holdWrap = $('#holdWrap');
   const loopHold = now => {
     const dt = last ? now - last : 16; last = now;
     p = Math.max(0, Math.min(1, p + (pressing ? dt / DURATION : -dt / 600)));
     ringFill.style.strokeDashoffset = FULL * (1 - p);
     fx.boost = p;
     hold.querySelector('img').style.animationDuration = (3.4 - p * 3) + 's';
-    if (pressing && now >= nextBeat) { snd.beat(.5 + p * .5); if (navigator.vibrate) navigator.vibrate(20 + p * 30); nextBeat = now + (900 - p * 620); }
-    if (p >= 1 && !done) { reveal(); return; }
+    if (pressing && p < 1) {
+      const n = 3 - Math.floor(p * 3), inSecond = p * 3 % 1;
+      if (n !== shown) { showCount(n); tockDone = false; snd.tick(); if (navigator.vibrate) navigator.vibrate(25); }
+      else if (!tockDone && inSecond >= .5) { tockDone = true; snd.tock(); }
+    } else if (!pressing && shown) showCount(0);
+    if (p >= 1 && !done) { showCount(0); reveal(); return; }
     if (pressing || p > 0) raf = requestAnimationFrame(loopHold); else { raf = 0; last = 0; }
   };
   const press = e => {
     if (done) return; e.preventDefault();
     if (e.pointerId !== undefined) hold.setPointerCapture(e.pointerId);
     snd.ensure(); snd.stopLoop(); unlockVideo();
-    pressing = true; hold.classList.add('pressing'); nextBeat = 0;
+    pressing = true; hold.classList.add('pressing'); shown = 0;
     holdTip.firstChild.nodeValue = 'كمّلوا… لا تتركوا';
     if (!raf) { last = 0; raf = requestAnimationFrame(loopHold); }
   };
