@@ -240,6 +240,10 @@
 
   /* Video */
   .video { background: #17121a; justify-content: center; }
+  .screen.video.iris {
+    z-index: 4; opacity: 1; visibility: visible; transform: none; filter: none;
+    transition: clip-path 1.15s cubic-bezier(.65, 0, .25, 1);
+  }
   .video video { width: 100%; height: 100%; object-fit: contain; background: #17121a; }
 
   /* End */
@@ -409,7 +413,7 @@
 
   <!-- Video -->
   <section class="screen video" data-screen="video">
-    <video id="video" playsinline controls preload="auto" src="../assets/reveal.mp4"></video>
+    <video id="video" playsinline preload="auto" src="../assets/reveal.mp4"></video>
   </section>
 
   <!-- End -->
@@ -741,13 +745,34 @@
   hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
   hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
 
+  /* The video grows out of the golden circle (an iris), instead of a cut */
+  function irisToVideo() {
+    const vs = screens.video, st = stage.getBoundingClientRect(), hb = hold.getBoundingClientRect();
+    const cx = hb.left - st.left + hb.width / 2, cy = hb.top - st.top + hb.height / 2;
+    const far = Math.hypot(Math.max(cx, st.width - cx), Math.max(cy, st.height - cy)) + 4;
+    video.currentTime = 0; video.play().catch(() => {});
+    if (reduced) { go('video'); video.controls = true; return; }
+    vs.style.clipPath = `circle(${hb.width / 2}px at ${cx}px ${cy}px)`;
+    vs.classList.add('iris', 'on');
+    void vs.offsetWidth;
+    vs.style.clipPath = `circle(${far}px at ${cx}px ${cy}px)`;
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      screens[current].classList.remove('on');
+      current = 'video'; back.hidden = true; fx.mode('idle');
+      vs.classList.remove('iris'); vs.style.clipPath = '';
+      video.controls = true;
+    };
+    vs.addEventListener('transitionend', e => { if (e.propertyName === 'clip-path') finish(); }, { once: true });
+    setTimeout(finish, 1500);
+  }
   function reveal() {
     done = true; pressing = false; raf = 0; fx.boost = 0;
     hold.classList.remove('pressing'); holdTip.firstChild.nodeValue = 'يلااا!';
-    snd.chime(); if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-    const fl = $('#flash'); fl.classList.add('on');
-    setTimeout(() => { fl.classList.remove('on'); fx.burst(); }, 180);
-    setTimeout(() => { go('video'); video.currentTime = 0; video.play().catch(() => {}); }, 1500);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    irisToVideo();
+    setTimeout(() => fx.burst(), 250);
   }
   video.addEventListener('ended', () => setTimeout(() => go('end'), 600));
 
