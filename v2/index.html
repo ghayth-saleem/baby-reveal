@@ -247,6 +247,7 @@
 <main class="stage" id="stage">
   <div class="wash"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
+  <audio id="bgm" src="assets/music.m4a" loop preload="auto"></audio>
   <div class="flash" id="flash"></div>
 
   <div class="bar">
@@ -287,12 +288,49 @@
     </div>
   </section>
 
-  <!-- Q2 · Weight -->
-  <section class="screen" data-screen="weight" data-step="2">
+  <!-- Q2 · Name -->
+  <section class="screen" data-screen="name" data-step="2">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <img class="peek l" src="assets/bear-blue-1.png" alt="">
+    <div class="body">
+      <p class="eyebrow">السؤال الثاني</p>
+      <h2>شو الاسم اللي متوقعينه؟</h2>
+      <p class="sub">اكتبوا أول اسم خطر ببالكم</p>
+      <div class="main">
+        <input class="field" id="nameIn" type="text" maxlength="24" autocomplete="off" placeholder="الاسم المتوقع" aria-label="الاسم المتوقع">
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q3 · Looks -->
+  <section class="screen" data-screen="looks" data-step="3">
+    <div class="bows"><i class="b"></i><i class="p"></i></div>
+    <div class="line"></div>
+    <img class="peek r" src="assets/bear-pink-1.png" alt="">
+    <div class="body">
+      <p class="eyebrow">السؤال الثالث</p>
+      <h2>لمين رح يطلع شبه؟</h2>
+      <p class="sub">توقع واحد بس</p>
+      <div class="main">
+        <div class="chips">
+          <button class="chip" data-key="looks" data-value="ماما" aria-pressed="false">ماما</button>
+          <button class="chip" data-key="looks" data-value="بابا" aria-pressed="false">بابا</button>
+          <button class="chip" data-key="looks" data-value="خليط من التنين" aria-pressed="false">خليط من التنين</button>
+          <button class="chip" data-key="looks" data-value="لين" aria-pressed="false">بشبه لين</button>
+        </div>
+      </div>
+      <button class="next" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- Q4 · Weight -->
+  <section class="screen" data-screen="weight" data-step="4">
     <div class="bows"><i class="b"></i><i class="p"></i></div>
     <div class="line"></div>
     <div class="body">
-      <p class="eyebrow">السؤال الثاني</p>
+      <p class="eyebrow">السؤال الرابع</p>
       <h2>قدّيش رح يكون وزنه؟</h2>
       <p class="sub">كل ما خفّ، طار الدبدوب أعلى</p>
       <div class="main">
@@ -307,8 +345,8 @@
     </div>
   </section>
 
-  <!-- Q3 · Wish + name -->
-  <section class="screen" data-screen="wish" data-step="3">
+  <!-- Q5 · Wish + name -->
+  <section class="screen" data-screen="wish" data-step="5">
     <div class="bows"><i class="b"></i><i class="p"></i></div>
     <div class="line"></div>
     <div class="body">
@@ -383,9 +421,9 @@
   const $ = s => document.querySelector(s);
   const stage = $('#stage');
   const screens = Object.fromEntries([...document.querySelectorAll('.screen')].map(s => [s.dataset.screen, s]));
-  const order = ['cover', 'team', 'weight', 'wish', 'card', 'hold', 'video', 'end'];
-  const QUESTIONS = ['team', 'weight', 'wish'];
-  const A = { team: '', weight: '3.2', wish: '', guest: '' };
+  const order = ['cover', 'team', 'name', 'looks', 'weight', 'wish', 'card', 'hold', 'video', 'end'];
+  const QUESTIONS = ['team', 'name', 'looks', 'weight', 'wish'];
+  const A = { team: '', name: '', looks: '', weight: '3.2', wish: '', guest: '' };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 'cover';
 
@@ -393,7 +431,7 @@
   const N = QUESTIONS.length;
   const lineSVG = step => {
     const pegs = [...Array(N)].map((_, i) => {
-      const x = 50 + (i - (N - 1) / 2) * 24, y = 8 + Math.sin((x / 100) * Math.PI) * 5;
+      const x = 50 + (i - (N - 1) / 2) * 19, y = 8 + Math.sin((x / 100) * Math.PI) * 5;
       const fill = i % 2 ? '#f3a9c0' : '#a7d2ef';
       const on = i < step ? ' on' : '';
       return `<g class="peg${on}" style="transition-delay:${i < step ? (i === step - 1 ? .25 : 0) : 0}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" stroke="#c9a24a" stroke-width=".7"/><path d="M${x} ${y + 11.5} c-4-3-5.5-5.4-3.4-7.2 1.4-1.2 2.9-.4 3.4.6 .5-1 2-1.8 3.4-.6 2.1 1.8.6 4.2-3.4 7.2z" fill="${fill}"/></g>`;
@@ -437,25 +475,38 @@
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
     };
-    // A soft original music-box figure (D major pentatonic), loops quietly
-    const notes = [74, 78, 81, 86, 83, 81, 78, 81, 74, 76, 78, 83, 81, 78, 76, 74];
-    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+    // Background music: the audio from the family's video, routed through a gain node
+    // so it can fade in and out (iOS ignores <audio>.volume).
+    const bgm = document.getElementById('bgm');
+    let bgmGain = null;
+    const fadeTo = (v, secs) => {
+      if (!bgmGain) return;
+      const t = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(t);
+      bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+      bgmGain.gain.linearRampToValueAtTime(v, t + secs);
+    };
     return {
       ensure,
       get on() { return on; },
-      toggle() { on = !on; if (!on) this.stopLoop(); else if ([...QUESTIONS, 'card'].includes(current)) this.startLoop(); return on; },
+      toggle() { on = !on; if (!on) this.stopLoop(); else if ([...QUESTIONS, 'card', 'end'].includes(current)) this.startLoop(); return on; },
       startLoop() {
         if (!on || loop) return; ensure();
-        let i = 0, next = ctx.currentTime + .1;
-        loop = setInterval(() => {
-          while (next < ctx.currentTime + .3) { tone(mtof(notes[i % notes.length]), next, 1.4, .05, 'triangle'); if (i % 4 === 0) tone(mtof(notes[i % notes.length] - 24), next, 1.8, .03); next += .42; i++; }
-        }, 100);
+        if (!bgmGain) {
+          try { const src = ctx.createMediaElementSource(bgm); bgmGain = ctx.createGain(); bgmGain.gain.value = 0; src.connect(bgmGain); bgmGain.connect(ctx.destination); } catch (e) { bgmGain = null; }
+        }
+        loop = true;
+        bgm.play().then(() => fadeTo(.9, 1.2)).catch(() => { loop = null; });
+        if (!bgmGain) bgm.volume = .9;
       },
-      stopLoop() { clearInterval(loop); loop = null; },
-      tick() { if (!on || !ctx) return; tone(1320, ctx.currentTime, .12, .05); },
-      pop() { if (!on || !ctx) return; const t = ctx.currentTime; tone(880, t, .18, .08); tone(1320, t + .07, .25, .06); },
+      stopLoop(secs = .8) {
+        if (!loop) return; loop = null;
+        if (bgmGain) { fadeTo(0, secs); setTimeout(() => { if (!loop) bgm.pause(); }, secs * 1000 + 50); } else bgm.pause();
+      },
+      tick() {},
+      pop() {},
       beat(strength) { if (!on || !ctx) return; const t = ctx.currentTime; tone(58, t, .16, .35 * strength); tone(52, t + .17, .2, .25 * strength); },
-      chime() { if (!on || !ctx) return; const t = ctx.currentTime; [74, 78, 81, 86, 90].forEach((m, i) => tone(mtof(m), t + i * .07, 2.2, .09)); }
+      chime() {}
     };
   })();
   const soundBtn = $('#sound');
@@ -535,6 +586,11 @@
   wIn.addEventListener('input', () => { setWeight(); if (navigator.vibrate) navigator.vibrate(4); });
   setWeight();
 
+  /* Predicted name */
+  const nameIn = $('#nameIn'), nameNext = screens.name.querySelector('.next');
+  nameIn.addEventListener('input', () => { A.name = nameIn.value.trim(); nameNext.disabled = !A.name; });
+  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !nameNext.disabled) { nameIn.blur(); step(1); } });
+
   /* Wish + guest */
   const wishIn = $('#wishIn'), guestIn = $('#guestIn'), wishNext = screens.wish.querySelector('.next');
   const checkWish = () => {
@@ -580,21 +636,22 @@
     g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#4f4a63';
     g.font = '600 34px "Readex Pro"'; g.fillStyle = '#c9a24a'; g.fillText('بطاقة توقّع', W / 2, 330);
     g.font = '700 82px "El Messiri"'; g.fillStyle = '#4f4a63'; g.fillText(A.guest, W / 2, 425);
-    const rows = [['توقّع', 'فريق ال' + teamText()], ['الوزن', A.weight + ' كغ']];
-    let y = 560; g.textAlign = 'right';
+    const looksText = A.looks === 'لين' ? 'بشبه لين' : A.looks;
+    const rows = [['توقّع', 'فريق ال' + teamText()], ['الاسم', A.name], ['الشبه', looksText], ['الوزن', A.weight + ' كغ']];
+    let y = 530; g.textAlign = 'right';
     rows.forEach(([k, v], i) => {
       g.font = '400 38px "Readex Pro"'; g.fillStyle = '#8a849c'; g.fillText(k, W - 140, y);
-      g.textAlign = 'left'; g.font = '700 58px "El Messiri"';
+      g.textAlign = 'left'; g.font = '700 52px "El Messiri"';
       g.fillStyle = i === 0 ? (A.team === 'boy' ? '#5d9fd3' : '#e07b9d') : '#4f4a63';
       g.fillText(v, 140, y + 4); g.textAlign = 'right';
-      g.strokeStyle = '#ece4ea'; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(140, y + 46); g.lineTo(W - 140, y + 46); g.stroke(); g.setLineDash([]);
-      y += 116;
+      g.strokeStyle = '#ece4ea'; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(140, y + 38); g.lineTo(W - 140, y + 38); g.stroke(); g.setLineDash([]);
+      y += 92;
     });
     g.textAlign = 'center'; g.font = '600 32px "Readex Pro"'; g.fillStyle = '#c9a24a';
-    g.fillText('أمنيتي للبيبي', W / 2, 840);
+    g.fillText('أمنيتي للبيبي', W / 2, 905);
     g.font = '400 40px "Readex Pro"'; g.fillStyle = '#4f4a63';
-    const lines = wrap(g, '«' + A.wish + '»', W - 280);
-    lines.forEach((l, i) => g.fillText(l, W / 2, 910 + i * 60));
+    const lines = wrap(g, '«' + A.wish + '»', W - 280).slice(0, 2);
+    lines.forEach((l, i) => g.fillText(l, W / 2, 965 + i * 56));
     if (shoes) g.drawImage(shoes, W / 2 - 150, 1110, 300, 228);
   }
   const ticketBlob = () => new Promise(r => $('#ticket').toBlob(r, 'image/png'));
@@ -605,7 +662,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'توقعي.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
   $('#waCard').addEventListener('click', () => {
-    const text = `توقعي للبيبي\nأنا: ${A.guest}\nفريق: ال${teamText()}\nالوزن: ${A.weight} كغ\nأمنيتي: ${A.wish}`;
+    const text = `توقعي للبيبي\nأنا: ${A.guest}\nفريق: ال${teamText()}\nالاسم المتوقع: ${A.name}\nالشبه: ${A.looks === 'لين' ? 'بشبه لين' : A.looks}\nالوزن: ${A.weight} كغ\nأمنيتي: ${A.wish}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   });
 
@@ -660,11 +717,11 @@
   function fillEnd() {
     const cls = A.team === 'boy' ? 't-boy' : 't-girl';
     $('#mine').innerHTML = '';
-    const lines = [['أنا', A.guest], ['توقّعت', 'فريق ال' + teamText(), cls], ['بوزن', A.weight + ' كغ']];
+    const lines = [['أنا', A.guest], ['توقّعت', 'فريق ال' + teamText(), cls], ['واسمه', A.name], ['بوزن', A.weight + ' كغ']];
     lines.forEach(([k, v, c]) => { const d = document.createElement('div'); d.append(k + ': '); const b = document.createElement('b'); b.textContent = v; if (c) b.className = c; d.append(b); $('#mine').append(d); });
     fx.burst();
   }
-  $('#replay').addEventListener('click', () => { go('video', -1); video.currentTime = 0; video.play().catch(() => {}); });
+  $('#replay').addEventListener('click', () => { snd.stopLoop(.3); go('video', -1); video.currentTime = 0; video.play().catch(() => {}); });
   $('#restart').addEventListener('click', () => {
     done = false; p = 0; ringFill.style.strokeDashoffset = FULL;
     holdTip.firstChild.nodeValue = 'اضغطوا مطوّل عالحذاء';
@@ -674,7 +731,7 @@
   /* Test hook: #screen jumps straight to a screen */
   const jump = location.hash.slice(1);
   if (screens[jump]) {
-    Object.assign(A, { team: 'girl', wish: 'تكبر بصحة وتملّي البيت ضحك وفرح', guest: 'خالتو سمر' });
+    Object.assign(A, { team: 'girl', name: 'ليان', looks: 'لين', wish: 'تكبر بصحة وتملّي البيت ضحك وفرح', guest: 'خالتو سمر' });
     go(jump);
   }
 })();
