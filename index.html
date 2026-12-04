@@ -46,6 +46,7 @@
     height: min(100dvh, calc(100vw * 16 / 9));
     container-type: size;
     overflow: hidden;
+    overflow: clip;
     background: var(--paper);
   }
   @media (min-width: 700px) {
@@ -185,6 +186,10 @@
 
   /* Reveal video */
   .reveal { background: #1b130c; justify-content: center; }
+  .screen.reveal.iris {
+    z-index: 4; opacity: 1; visibility: visible; transform: none;
+    transition: clip-path 1.15s cubic-bezier(.65, 0, .25, 1);
+  }
   .reveal video { width: 100%; height: 100%; object-fit: contain; background: #1b130c; }
   .slot {
     position: absolute; inset: 16cqw 5cqw 5cqw; border: 3px dashed rgba(255, 253, 250, .45); border-radius: 6cqw;
@@ -305,7 +310,7 @@
 
   <!-- 9 · فيديو الكشف -->
   <section class="screen reveal" data-screen="reveal">
-    <video id="video" playsinline controls preload="auto" src="assets/reveal.mp4"></video>
+    <video id="video" playsinline preload="auto" src="assets/reveal.mp4"></video>
     <div class="slot" id="slot">
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="6"/><path d="M20 17.5v13l11-6.5z" fill="currentColor"/></svg>
       <h3>هون فيديو الكشف</h3>
@@ -381,27 +386,65 @@
   // Ready → 3·2·1 → video
   video.addEventListener('error', () => { hasVideo = false; video.hidden = true; slot.classList.add('on'); });
 
+  // Clock tick / tock: a short burst of filtered noise, like a wall clock
+  let actx = null;
+  const click = (freq, vol) => {
+    if (!actx) return;
+    const len = Math.floor(actx.sampleRate * .04);
+    const buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 4;
+    const g = actx.createGain(); g.gain.value = vol;
+    src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start();
+  };
+  const tickSound = () => click(3200, 2);
+  const tockSound = () => click(1500, 1.2);
+
+  // The video grows out of the middle of the screen (an iris), instead of a cut
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function irisToVideo() {
+    const vs = screens.reveal, st = document.getElementById('stage').getBoundingClientRect();
+    const cx = st.width / 2, cy = st.height / 2, start = st.width * .23;
+    const far = Math.hypot(cx, cy) + 4;
+    video.controls = false;
+    if (hasVideo) { video.currentTime = 0; video.play().catch(() => {}); }
+    const done = () => { count.classList.remove('on'); count.innerHTML = ''; counting = false; video.controls = true; };
+    if (reduced) { go('reveal'); done(); return; }
+    vs.style.clipPath = `circle(${start}px at ${cx}px ${cy}px)`;
+    vs.classList.add('iris', 'on');
+    void vs.offsetWidth;
+    vs.style.clipPath = `circle(${far}px at ${cx}px ${cy}px)`;
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      screens[current].classList.remove('on');
+      current = 'reveal';
+      vs.classList.remove('iris'); vs.style.clipPath = '';
+      done();
+    };
+    vs.addEventListener('transitionend', e => { if (e.propertyName === 'clip-path') finish(); }, { once: true });
+    setTimeout(finish, 1500);
+  }
+
   function startCountdown() {
     if (counting) return;
     counting = true;
-    // Unlock playback inside the tap, so the video can start with sound after the countdown
+    // Unlock playback and sound inside the tap, so both can start after the countdown
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; }
     if (hasVideo) { video.muted = true; video.play().then(() => { video.pause(); video.currentTime = 0; video.muted = false; }).catch(() => {}); }
     screens.ready.querySelector('.hint').hidden = true;
     count.classList.add('on');
     let n = 3;
-    const tick = () => {
-      if (n === 0) {
-        count.classList.remove('on'); count.innerHTML = '';
-        counting = false;
-        go('reveal');
-        if (hasVideo) video.play().catch(() => {});
-        return;
-      }
+    const step = () => {
+      if (n === 0) { irisToVideo(); return; }
       count.innerHTML = `<b>${n}</b>`;
+      tickSound(); if (navigator.vibrate) navigator.vibrate(25);
+      setTimeout(tockSound, 500);
       n--;
-      setTimeout(tick, 1000);
+      setTimeout(step, 1000);
     };
-    tick();
+    step();
   }
   screens.ready.addEventListener('click', startCountdown);
   screens.ready.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startCountdown(); } });
